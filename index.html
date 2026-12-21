@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TR Bike — Entraînement</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f1f4f6;--card:#fff;--text:#14212b;--muted:#5f6d79;--line:#dce3e9;--soft:#edf1f4;--accent:#0a7b90;--accent-ink:#fff;--accent-soft:#dff1f4;--ok:#1d8a4b;--ok-soft:#ddf3e5;--warn:#9a6300;--warn-soft:#fdf0d5;--bad:#c33347;--bad-soft:#fbe3e6;--radius:14px;color-scheme:light;font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--text);background:var(--bg)}
+:root[data-theme=dark]{--bg:#0e151c;--card:#17212b;--text:#e7eef4;--muted:#9aa9b6;--line:#2a3743;--soft:#1f2b36;--accent:#27a5bd;--accent-ink:#04222a;--accent-soft:#16363f;--ok:#55c487;--ok-soft:#163a28;--warn:#e7b04f;--warn-soft:#3a2e12;--bad:#f07082;--bad-soft:#3d1b22;color-scheme:dark}
+body{margin:0}
+.app{max-width:1440px;margin:0 auto;padding:16px;display:grid;gap:14px}
+button,input,select{font:inherit;color:inherit}
+button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 12px;cursor:pointer;min-height:38px;white-space:nowrap}
+button:hover:enabled{border-color:var(--accent)}
+button:disabled{opacity:.4;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+button.danger{color:var(--bad)}
+input,select{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;min-height:38px;min-width:0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:24px;letter-spacing:-.5px}
+.brand p{margin:0;color:var(--muted);font-size:13px}
+.subject{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.subject label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+#subject{width:210px}
+.subject input[type=number]{width:80px;text-align:right}
+#themeBtn{width:40px;padding:0;font-size:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px;min-width:0}
+.card h2{margin:0;font-size:16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:14px}
+.devices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dev{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;display:grid;gap:5px;min-width:0;align-content:start}
+.dev-head{display:flex;align-items:center;gap:8px;font-weight:650}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--line);flex:none}
+.dev[data-state=on]{border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}
+.dev[data-state=on] .dot{background:var(--ok)}
+.dev[data-state=connecting] .dot{background:var(--warn);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.25}}
+.dev-name{font-size:14px;overflow-wrap:anywhere}
+.dev-detail{font-size:12px;color:var(--muted);min-height:1.2em;overflow-wrap:anywhere}
+.dev-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:3px}
+.dev-actions button{flex:1;min-height:34px;padding:5px 10px;font-size:13px}
+.main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+.col{display:grid;gap:14px;min-width:0}
+.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:12px;padding:10px 12px;min-width:0}
+.tile .label{font-size:12px;color:var(--muted);display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.tile b{display:block;font-size:34px;font-weight:700;letter-spacing:-1px;line-height:1.15;font-variant-numeric:tabular-nums}
+.tile small{color:var(--muted);font-size:12px}
+.tile.power{grid-column:1/-1;background:var(--accent-soft)}
+.tile.power b{font-size:clamp(56px,7vw,92px);letter-spacing:-3px;line-height:1.05}
+.tile.power .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.tile.power .label{font-size:13px}
+.target{font-size:20px;font-weight:650;font-variant-numeric:tabular-nums}
+.target[data-state=ok]{color:var(--ok)}
+.target[data-state=low],.target[data-state=high]{color:var(--warn)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;border-radius:9px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--card);box-shadow:0 1px 3px #0003;color:var(--accent)}
+.stepper{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto;gap:8px;align-items:center;margin-top:12px}
+.stepper button{min-height:54px;min-width:58px;font-size:16px;font-weight:650}
+.value{display:flex;align-items:baseline;justify-content:center;gap:6px;background:var(--soft);border-radius:12px;padding:2px 10px;min-width:0}
+.value input{border:0;background:transparent;font-size:40px;font-weight:750;text-align:center;width:100%;min-width:0;padding:0;font-variant-numeric:tabular-nums;min-height:54px}
+.value span{color:var(--muted);white-space:nowrap}
+.pill{font-size:12px;padding:4px 10px;border-radius:99px;background:var(--soft);color:var(--muted);max-width:100%;overflow-wrap:anywhere}
+.pill[data-kind=ok]{background:var(--ok-soft);color:var(--ok)}
+.pill[data-kind=bad]{background:var(--bad-soft);color:var(--bad)}
+.pill[data-kind=busy]{background:var(--warn-soft);color:var(--warn)}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+.transport{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.transport button{min-height:62px;font-size:17px;font-weight:650}
+#btnPlay{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+#btnStop{color:var(--bad)}
+.session-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.exports{display:flex;gap:6px}
+.exports button{font-weight:700;color:var(--accent)}
+.wk-pick{display:flex;gap:8px;flex-wrap:wrap}
+.wk-pick select{flex:1;min-width:200px}
+.wk-now{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}
+.wk-now>div{background:var(--soft);border-radius:12px;padding:8px 12px;min-width:0}
+.wk-now span{display:block;font-size:12px;color:var(--muted)}
+.wk-now b{display:block;font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.5px;line-height:1.2}
+.wk-now small{display:block;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.wk-now .hot{background:var(--accent-soft)}
+.chart{position:relative;height:170px;border-radius:10px;background:var(--soft);overflow:hidden}
+.chart.small{height:110px}
+.chart svg{width:100%;height:100%;display:block}
+.chart .axis{position:absolute;top:6px;left:8px;font-size:11px;color:var(--muted);background:var(--card);padding:0 5px;border-radius:5px;opacity:.85}
+.trace{fill:none;stroke:var(--text);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round;stroke-linecap:round}
+.progress{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.done-shade{fill:var(--card);opacity:.4}
+.wk-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-size:14px}
+.wk-ctrls{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.wk-ctrls b{min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.wk-ctrls .sep{width:10px}
+.wk-ctrls button{min-width:42px}
+.empty{color:var(--muted);padding:34px 10px;text-align:center}
+.wk-files{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.wk-files button{font-size:13px;min-height:32px}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--text);padding:0;width:min(780px,calc(100vw - 20px));max-height:calc(100vh - 20px)}
+dialog::backdrop{background:#0009}
+.ed{padding:18px;display:grid;gap:12px}
+.ed h2{margin:0;font-size:19px}
+.ed label{display:grid;gap:4px;font-size:13px;color:var(--muted)}
+.ed .row{display:flex;gap:12px;flex-wrap:wrap;align-items:end}
+.steps{width:100%;border-collapse:collapse}
+.steps th{font-size:12px;color:var(--muted);text-align:left;font-weight:500;padding:4px}
+.steps td{padding:3px 4px}
+.steps input{width:100%}
+.steps td:first-child{color:var(--muted);width:28px;text-align:center}
+.steps td:last-child{width:46px}
+.steps .del{width:40px;padding:0;color:var(--muted)}
+.wizard{background:var(--soft);border-radius:12px;padding:10px 12px}
+.wizard summary{cursor:pointer;font-weight:600}
+.wz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
+.wz-grid fieldset{border:1px solid var(--line);border-radius:10px;padding:8px;display:grid;gap:6px;margin:0;min-width:0}
+.wz-grid legend{font-size:12px;font-weight:600;padding:0 4px}
+.error{color:var(--bad);margin:0;font-size:14px}
+.error:empty{display:none}
+.ed-actions{display:flex;gap:8px;flex-wrap:wrap}
+.spacer{flex:1}
+.help{font-size:14px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px 16px}
+.help summary{cursor:pointer;font-weight:600;color:var(--text)}
+.help h3{font-size:14px;color:var(--text);margin:14px 0 4px}
+.help p,.help li{max-width:950px;line-height:1.55}
+.help ul{padding-left:20px;margin:4px 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--text);color:var(--card);padding:10px 16px;border-radius:12px;max-width:min(580px,calc(100vw - 24px));z-index:10;box-shadow:0 8px 30px #0004;font-size:14px}
+#toast[data-kind=error]{background:var(--bad);color:#fff}
+[hidden]{display:none!important}
+.na{color:var(--muted)!important;font-weight:300!important;opacity:.7}
+@media(max-width:1080px){.main{grid-template-columns:1fr}.devices{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.app{padding:10px}.devices{grid-template-columns:1fr}.tile b{font-size:26px}.wk-now{grid-template-columns:repeat(2,minmax(0,1fr))}.stepper{grid-template-columns:auto minmax(0,1fr) auto}.stepper .big{display:none}.transport{grid-template-columns:1fr 1fr}.transport #btnPlay{grid-column:1/-1}.transport button{min-height:54px;font-size:16px}#subject{width:100%}.subject{width:100%}}
+</style>
+</head>
+<body>
+<div class="app">
+ <header class="top">
+  <div class="brand"><h1>TR Bike</h1><p>Pilotage de home-trainer · Bluetooth &amp; ANT+</p></div>
+  <div class="subject">
+   <input id="subject" type="text" maxlength="80" placeholder="Sujet / patient" aria-label="Nom du sujet ou patient (utilisé pour les fichiers exportés)" autocomplete="off">
+   <label>Masse <input id="mass" type="number" min="20" max="300" step="0.1" placeholder="—"> kg</label>
+   <label>FTP <input id="ftp" type="number" min="30" max="1000" step="1"> W</label>
+   <button id="themeBtn" type="button" aria-label="Activer le mode sombre" title="Activer le mode sombre">☾</button>
+  </div>
+ </header>
+
+ <div id="banner" class="banner" role="status" hidden></div>
+
+ <section class="devices" id="devices" aria-label="Appareils"></section>
+
+ <div class="main">
+  <div class="col">
+   <section class="card" aria-label="Mesures">
+    <div class="metrics">
+     <div class="tile power">
+      <div class="label"><span>Puissance <span id="mPowerSrc"></span></span><span id="mWkg"></span></div>
+      <div class="row"><b id="mPower">—</b><span class="target" id="mTarget"></span></div>
+      <small>W · moyenne sur 3 s</small>
+     </div>
+     <div class="tile"><div class="label">Cadence</div><b id="mCad">—</b><small>tr/min</small></div>
+     <div class="tile"><div class="label">Fréquence cardiaque</div><b id="mHr">—</b><small>bpm</small></div>
+     <div class="tile"><div class="label">Temps</div><b id="mTime">0:00</b><small>séance</small></div>
+    </div>
+   </section>
+
+   <section class="card" aria-label="Pilotage du home-trainer">
+    <div class="card-head"><h2>Pilotage</h2><span id="ctlPill" class="pill" role="status">Aucun home-trainer</span></div>
+    <div class="seg" role="group" aria-label="Mode de pilotage">
+     <button type="button" data-mode="erg">ERG · watts</button>
+     <button type="button" data-mode="res">Résistance</button>
+     <button type="button" data-mode="free">Libre</button>
+    </div>
+    <div class="stepper">
+     <button type="button" class="big" data-d="-2">−25</button>
+     <button type="button" data-d="-1">−5</button>
+     <label class="value"><input id="ctlValue" inputmode="decimal" autocomplete="off" aria-label="Consigne"><span id="ctlUnit">W</span></label>
+     <button type="button" data-d="1">+5</button>
+     <button type="button" class="big" data-d="2">+25</button>
+    </div>
+    <p id="ctlHint" class="hint"></p>
+   </section>
+
+   <section class="card" aria-label="Séance">
+    <div class="transport">
+     <button id="btnPlay" type="button">▶ Démarrer</button>
+     <button id="btnPause" type="button">⏸ Pause</button>
+     <button id="btnStop" type="button">⏹ Stop</button>
+    </div>
+    <div class="session-foot"><span id="sesInfo" role="status">Séance arrêtée</span><span class="exports"><button id="btnFit" type="button" disabled title="Disponible après Stop">.FIT</button><button id="btnCsv" type="button" disabled title="Disponible après Stop">.CSV</button></span></div>
+   </section>
+  </div>
+
+  <section class="card" aria-label="Programme d’entraînement">
+   <div class="card-head"><h2>Programme</h2><span id="wkPill" class="pill" hidden></span></div>
+   <div class="wk-pick">
+    <select id="protoSelect" aria-label="Programme"></select>
+    <button id="protoEdit" type="button">Modifier</button>
+    <button id="protoNew" type="button" class="primary">+ Nouveau</button>
+   </div>
+   <div id="wkEmpty" class="empty">Pilotage libre.<br>Choisir un programme dans la liste ou en créer un.</div>
+   <div id="wkBody" hidden>
+    <div class="wk-now">
+     <div><span>Étape</span><b id="wkStep">1 / 1</b><small id="wkStepDesc"></small></div>
+     <div><span>Reste dans l’étape</span><b id="wkStepLeft">0:00</b><small id="wkElapsed"></small></div>
+     <div class="hot"><span>Cible</span><b id="wkTarget">— W</b><small id="wkTargetSub"></small></div>
+     <div><span>Reste au total</span><b id="wkLeft">0:00</b><small id="wkTotal"></small></div>
+    </div>
+    <div class="chart" id="wkChart"></div>
+    <div class="wk-foot">
+     <span id="wkNext"></span>
+     <div class="wk-ctrls">
+      <button id="wkPrev" type="button" title="Étape précédente" aria-label="Étape précédente">⏮</button>
+      <button id="wkSkip" type="button" title="Étape suivante" aria-label="Étape suivante">⏭</button>
+      <span class="sep"></span><span>Intensité</span>
+      <button id="wkMinus" type="button" aria-label="Baisser l’intensité de 5 %">−</button>
+      <b id="wkInt">100 %</b>
+      <button id="wkPlus" type="button" aria-label="Augmenter l’intensité de 5 %">+</button>
+     </div>
+    </div>
+    <p id="wkState" class="hint" role="status"></p>
+   </div>
+   <div class="wk-files">
+    <button id="protoImport" type="button">Importer des programmes</button>
+    <button id="protoExport" type="button">Exporter les programmes</button>
+    <input id="protoFile" type="file" accept=".json,application/json" hidden>
+   </div>
+  </section>
+ </div>
+
+ <details class="help">
+  <summary>Mode d’emploi</summary>
+  <h3>Démarrage rapide</h3>
+  <ul>
+   <li>Connecter le <b>home-trainer</b> en Bluetooth ou en ANT+. Ajouter si besoin la ceinture cardio et un capteur de puissance ou de cadence.</li>
+   <li><b>Pilotage libre :</b> choisir ERG (puissance constante quelle que soit la cadence), Résistance (niveau fixe) ou Libre, puis régler la consigne avec −/+ ou les flèches ↑ ↓ du clavier (Page ↑/↓ pour les grands pas). Appuyer sur ▶ pour chronométrer et enregistrer.</li>
+   <li><b>Programme :</b> le choisir dans la liste, puis ▶. Le décompte démarre au pédalage (≥ 30 tr/min). Si le pédalage s’arrête plus de 3 s, le temps est suspendu et le home-trainer relâché, puis tout reprend dès que la personne pédale. ⏮ ⏭ changent d’étape ; Intensité ajuste tout le programme de 50 à 150 %, sans modifier le programme enregistré.</li>
+   <li><b>Pause et Stop relâchent le home-trainer</b> (résistance minimale). Stop n’est pas un frein d’urgence. Après Stop, exporter en .FIT ou .CSV.</li>
+  </ul>
+  <h3>Bluetooth</h3>
+  <p>Home-trainers <b>FTMS</b> (la plupart des modèles récents : Wahoo, Elite, Saris, Tacx récents, JetBlack…) et anciens Tacx en <b>FE-C sur Bluetooth</b>. Capteurs : ceinture cardio (HRS), capteur de puissance (CPS), capteur de cadence (CSC). Fermer les autres applications connectées au home-trainer ; mettre son firmware à jour s’il n’apparaît pas.</p>
+  <h3>ANT+</h3>
+  <p>Il faut une <b>clé USB ANT+</b> (Garmin ANT USB-m ou ANT USB 2) et Chrome ou Edge sur ordinateur. Au premier clic sur ANT+, choisir la clé dans la fenêtre du navigateur. La recherche dure 30 s : faire pédaler ou porter la ceinture. Le premier appareil trouvé est associé, donc éloigner les autres capteurs du même type. Le home-trainer ANT+ doit gérer le protocole <b>FE-C</b> pour être piloté.</p>
+  <ul>
+   <li><b>Windows :</b> la clé doit utiliser le pilote <b>WinUSB</b>. Avec l’outil gratuit Zadig : brancher la clé, Options › List All Devices, choisir « ANT USB-m Stick » ou « ANT USBStick2 », puis WinUSB › Replace Driver. Les logiciels Garmin peuvent alors ne plus la voir tant que ce pilote reste installé.</li>
+   <li><b>Linux :</b> autoriser l’accès USB à la clé (règle udev pour le fabricant 0fcf).</li>
+   <li>Une seule page ou application peut utiliser la clé à la fois (fermer Zwift, Garmin Express, un autre onglet TR Bike…). Les anciennes clés ANT USB 1 ne sont pas prises en charge.</li>
+  </ul>
+  <h3>Mesures</h3>
+  <p>La puissance affichée vient du capteur de puissance s’il est connecté, sinon du home-trainer. La cadence vient du capteur de cadence, puis du capteur de puissance, puis du home-trainer. En ERG, le home-trainer régule avec sa propre mesure.</p>
+  <h3>Programmes</h3>
+  <p>Les étapes sont en watts ou en % de FTP. Si l’on remplit la colonne « Fin », l’étape devient une rampe (montante ou descendante). L’assistant fractionné génère échauffement, séries et retour au calme en un clic. Les programmes sont enregistrés dans ce navigateur : utiliser Exporter/Importer pour les transférer. Les fichiers de l’ancienne version de TR Bike sont acceptés, sauf les programmes en W/kg.</p>
+  <h3>Bon à savoir</h3>
+  <p>Garder la page au premier plan pendant la séance. Si le home-trainer ne gère pas l’ERG, un programme fonctionne en <b>mode guidé</b> : la cible s’affiche et l’on règle la résistance soi-même. Toujours essayer un nouveau matériel hors patient.</p>
+  <p><button id="btnLog" type="button">Exporter le journal technique</button></p>
+ </details>
+</div>
+
+<dialog id="editor" aria-labelledby="edTitle">
+ <div class="ed">
+  <h2 id="edTitle">Programme</h2>
+  <label>Nom<input id="edName" maxlength="80" placeholder="Ex. Fractionné 8 × 1 min" autocomplete="off"></label>
+  <div class="row">
+   <label>Intensités en<select id="edUnit"><option value="w">Watts</option><option value="ftp">% de la FTP</option></select></label>
+   <label>Répéter toutes les étapes<input id="edRepeats" type="number" min="1" max="50" value="1" style="width:100px"></label>
+   <span id="edTotal" class="hint" style="margin:0 0 8px"></span>
+  </div>
+  <details class="wizard" id="wizard">
+   <summary>Assistant fractionné : créer les étapes en un clic</summary>
+   <div class="wz-grid">
+    <fieldset><legend>Échauffement</legend><label>Durée<input id="wzWuD" value="10:00"></label><label class="wzU">Intensité<input id="wzWuP" inputmode="decimal"></label></fieldset>
+    <fieldset><legend>Effort</legend><label>Durée<input id="wzOnD" value="1:00"></label><label class="wzU">Intensité<input id="wzOnP" inputmode="decimal"></label></fieldset>
+    <fieldset><legend>Récupération</legend><label>Durée<input id="wzOffD" value="1:00"></label><label class="wzU">Intensité<input id="wzOffP" inputmode="decimal"></label></fieldset>
+    <fieldset><legend>Séries</legend><label>Répétitions<input id="wzN" type="number" min="1" max="100" value="8"></label></fieldset>
+    <fieldset><legend>Retour au calme</legend><label>Durée<input id="wzCdD" value="5:00"></label><label class="wzU">Intensité<input id="wzCdP" inputmode="decimal"></label></fieldset>
+   </div>
+   <p class="hint" style="margin:0 0 8px">Une durée de 0:00 supprime l’échauffement ou le retour au calme. Les étapes actuelles seront remplacées.</p>
+   <button type="button" id="wzGo" class="primary">Générer les étapes</button>
+  </details>
+  <table class="steps">
+   <thead><tr><th>#</th><th>Durée</th><th id="edHeadA">Début (W)</th><th id="edHeadB">Fin (W) · rampe</th><th></th></tr></thead>
+   <tbody id="edRows"></tbody>
+  </table>
+  <div class="row" style="align-items:center"><button type="button" id="edAdd">+ Étape</button><span class="hint" style="margin:0">Durée : 5:00, 30s ou 10min. Laisser « Fin » vide pour un palier constant.</span></div>
+  <div class="chart small" id="edChart"></div>
+  <p id="edError" class="error" role="alert"></p>
+  <div class="ed-actions">
+   <button type="button" id="edDelete" class="danger">Supprimer</button>
+   <button type="button" id="edDuplicate">Dupliquer</button>
+   <span class="spacer"></span>
+   <button type="button" id="edCancel">Annuler</button>
+   <button type="button" id="edSave" class="primary">Enregistrer</button>
+  </div>
+ </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite" hidden></div>
+
+<script>
+'use strict';
+const VERSION='2.0';
+
+/* ================= Outils ================= */
+const $=id=>document.getElementById(id);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const hex=b=>Array.from(b,x=>x.toString(16).padStart(2,'0')).join(' ');
+const int16=x=>{const a=new Uint8Array(2);new DataView(a.buffer).setInt16(0,x,true);return [...a];};
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const num=v=>{const x=parseFloat(String(v??'').trim().replace(',','.'));return Number.isFinite(x)?x:NaN;};
+function fmt(sec){sec=Math.max(0,Math.floor(sec));const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`;}
+function parseDuration(v){
+ const t=String(v??'').trim().toLowerCase().replace(',','.');let m;
+ if((m=t.match(/^(\d+):(\d{1,2}):([0-5]\d)$/)))return +m[1]*3600+ +m[2]*60+ +m[3];
+ if((m=t.match(/^(\d+):([0-5]?\d)$/)))return +m[1]*60+ +m[2];
+ if((m=t.match(/^(\d+(?:\.\d+)?)\s*(min|mn|m|')$/)))return Math.round(+m[1]*60);
+ if((m=t.match(/^(\d+)\s*(s|sec|")?$/)))return +m[1];
+ return NaN;
+}
+const logs=[];
+function log(t){logs.push(new Date().toISOString()+' '+t);if(logs.length>1500)logs.shift();}
+function toast(msg,kind=''){const el=$('toast');el.textContent=msg;el.dataset.kind=kind;el.hidden=false;clearTimeout(toast.timer);toast.timer=setTimeout(()=>{el.hidden=true;},kind==='error'?8000:4000);log((kind==='error'?'ERREUR ':'')+msg);}
+function download(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+const readJSON=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;}};
+const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true;}catch{return false;}};
+
+/* ================= Thème et réglages ================= */
+function setTheme(dark){document.documentElement.dataset.theme=dark?'dark':'light';const b=$('themeBtn');b.textContent=dark?'☀':'☾';const l=dark?'Activer le mode clair':'Activer le mode sombre';b.title=l;b.setAttribute('aria-label',l);}
+let savedTheme=null;try{savedTheme=localStorage.getItem('trbike-theme');}catch{}
+setTheme(savedTheme?savedTheme==='dark':!!window.matchMedia?.('(prefers-color-scheme: dark)').matches);
+$('themeBtn').onclick=()=>{const dark=document.documentElement.dataset.theme!=='dark';setTheme(dark);try{localStorage.setItem('trbike-theme',dark?'dark':'light');}catch{}};
+
+const prefs=readJSON('trbike2-prefs',{});
+const savePrefs=()=>writeJSON('trbike2-prefs',prefs);
+function ftp(){const x=num($('ftp').value);return x>=30&&x<=1000?x:null;}
+function mass(){const x=num($('mass').value);return x>=20&&x<=300?x:null;}
+
+/* ================= Mesures ================= */
+const FRESH=3000,PEDAL_MIN=30;
+const live={power:{},cadence:{},hr:{}};
+const PRIORITY={power:['power','trainer'],cadence:['cadence','power','trainer'],hr:['hr','trainer']};
+const lastFeed={};
+function feed(src,data){const now=Date.now();let any=false;for(const k of Object.keys(live)){const v=data[k];if(Number.isFinite(v)){live[k][src]={v,at:now};any=true;}}if(any){lastFeed[src]=now;tick();}}
+function metricSource(k){const now=Date.now();for(const s of PRIORITY[k]){const m=live[k][s];if(m&&now-m.at<=FRESH)return s;}return null;}
+function metric(k){const s=metricSource(k);return s?live[k][s].v:null;}
+function clearSource(src){for(const k in live)delete live[k][src];delete lastFeed[src];}
+function pedaling(){const c=metric('cadence');if(c!==null)return c>=PEDAL_MIN;const p=metric('power');return p!==null&&p>0;}
+
+function crankCadence(){let last=null,changedAt=0;return (revs,ticks,now=Date.now())=>{const old=last;last={revs,ticks};if(!old){changedAt=now;return undefined;}const dr=(revs-old.revs)&65535,dt=(ticks-old.ticks)&65535;if(dr&&dt){changedAt=now;const rpm=dr*60*1024/dt;return rpm<=250?Math.round(rpm*10)/10:undefined;}return now-changedAt>3000?0:undefined;};}
+function parseCPS(v,cadence){const flags=v.getUint16(0,true),out={power:v.getInt16(2,true)};let p=4;if(flags&1)p++;if(flags&4)p+=2;if(flags&16)p+=6;if(flags&32){if(p+4>v.byteLength)throw Error('trame CPS tronquée');out.cadence=cadence(v.getUint16(p,true),v.getUint16(p+2,true));}return out;}
+function parseCSC(v,cadence){const flags=v.getUint8(0);let p=1;if(flags&1)p+=6;if(!(flags&2))return {};if(p+4>v.byteLength)throw Error('trame CSC tronquée');return {cadence:cadence(v.getUint16(p,true),v.getUint16(p+2,true))};}
+function parseHR(v){const f=v.getUint8(0);if((f&4)&&!(f&2))return {};return {hr:f&1?v.getUint16(1,true):v.getUint8(1)};}
+function parseIndoorBike(v){
+ const f=v.getUint16(0,true),out={};let p=2;const take=n=>{if(p+n>v.byteLength)throw Error('trame FTMS tronquée');const at=p;p+=n;return at;};
+ if(!(f&1))take(2);if(f&2)take(2);if(f&4)out.cadence=v.getUint16(take(2),true)/2;if(f&8)take(2);if(f&16)take(3);if(f&32)take(2);
+ if(f&64)out.power=v.getInt16(take(2),true);if(f&128)take(2);if(f&256)take(5);if(f&512)out.hr=v.getUint8(take(1))||undefined;
+ return out;
+}
+
+/* ================= Bluetooth ================= */
+const BLE={FTMS:0x1826,HRS:0x180d,CPS:0x1818,CSC:0x1816,DIS:0x180a,TACX:'6e40fec1-b5a3-f393-e0a9-e50e24dcca9e',TACX_RX:'6e40fec3-b5a3-f393-e0a9-e50e24dcca9e',TACX_TX:'6e40fec2-b5a3-f393-e0a9-e50e24dcca9e'};
+async function bleRequest(options){if(!navigator.bluetooth)throw Error('Bluetooth indisponible dans ce navigateur : utiliser Chrome ou Edge sur ordinateur, en HTTPS.');return navigator.bluetooth.requestDevice(options);}
+async function bleSubscribe(c,fn,subs){c.addEventListener('characteristicvaluechanged',fn);subs.push([c,fn]);await c.startNotifications();}
+function bleCleanup(subs){for(const [c,fn] of subs)c.removeEventListener('characteristicvaluechanged',fn);subs.length=0;}
+
+const FTMS_ERR={2:'commande non prise en charge',3:'valeur refusée (hors plage ?)',4:'échec de la commande',5:'contrôle non autorisé'};
+class FtmsTrainer{
+ constructor(svc,name){this.svc=svc;this.name=name||'Home-trainer';this.subs=[];this.queue=Promise.resolve();this.pending=null;this.controlled=false;this.started=false;this.closed=false;this.minInterval=1000;this.caps={erg:false,res:false};this.powerRange={min:0,max:2000,step:1};this.resRange=null;}
+ async init(){
+  const s=this.svc;let feat=0;
+  try{const v=await(await s.getCharacteristic(0x2acc)).readValue();log('FTMS fonctions : '+hex(new Uint8Array(v.buffer,v.byteOffset,v.byteLength)));if(v.byteLength>=8)feat=v.getUint32(4,true);}catch(e){log('Fonctions FTMS illisibles : '+e.message);}
+  const range=async id=>{try{const v=await(await s.getCharacteristic(id)).readValue();const r={min:v.getInt16(0,true),max:v.getInt16(2,true),step:v.getUint16(4,true)};return r.max>r.min&&r.step>0?r:null;}catch{return null;}};
+  const pr=await range(0x2ad8),rr=await range(0x2ad6);
+  if(pr)this.powerRange={min:Math.max(0,pr.min),max:pr.max,step:Math.max(1,pr.step)};
+  let cp=null;try{cp=await s.getCharacteristic(0x2ad9);}catch{}
+  this.cp=cp&&cp.properties.write&&cp.properties.indicate?cp:null;
+  this.caps.erg=!!this.cp&&!!(feat&8);
+  if(this.cp&&(feat&4)){this.caps.res=true;this.resRange=rr?{min:rr.min/10,max:rr.max/10,step:Math.max(rr.step/10,0.1),unit:'niveau'}:{min:0,max:100,step:1,unit:'niveau'};}
+  this.oneByte=/^domyos/i.test(this.name)&&!!this.resRange&&this.resRange.max<=32;
+  const data=await s.getCharacteristic(0x2ad2);
+  await bleSubscribe(data,e=>{try{feed('trainer',parseIndoorBike(e.target.value));}catch(err){log('FTMS : '+err.message);}},this.subs);
+  try{const st=await s.getCharacteristic(0x2ada);if(st.properties.notify)await bleSubscribe(st,e=>{const v=e.target.value;if(v.byteLength&&v.getUint8(0)===0xff){this.controlled=false;this.started=false;log('FTMS : contrôle perdu, il sera redemandé.');}},this.subs);}catch{}
+  if(this.cp)await bleSubscribe(this.cp,e=>this.onResponse(e.target.value),this.subs);
+  log(`FTMS prêt : ERG=${this.caps.erg} résistance=${this.caps.res} W=${this.powerRange.min}–${this.powerRange.max}`+(this.resRange?` niveaux=${this.resRange.min}–${this.resRange.max}`:''));
+ }
+ describe(){return 'Bluetooth FTMS'+(this.caps.erg?' · ERG':'')+(this.caps.res?' · résistance':'')+(!this.caps.erg&&!this.caps.res?' · mesures seules':'');}
+ onResponse(v){if(v.byteLength<3||v.getUint8(0)!==0x80)return;const q=this.pending;if(!q||v.getUint8(1)!==q.op)return;this.pending=null;clearTimeout(q.timer);const code=v.getUint8(2);if(code===1)q.resolve();else{const e=Error('Home-trainer : '+(FTMS_ERR[code]||'erreur '+code)+'.');e.code=code;q.reject(e);}}
+ command(bytes){
+  const run=async()=>{
+   if(this.closed)throw Error('Home-trainer déconnecté.');
+   if(!this.cp)throw Error('Ce home-trainer n’accepte pas de commande.');
+   let q;const done=new Promise((resolve,reject)=>{q={op:bytes[0],resolve,reject};q.timer=setTimeout(()=>{if(this.pending===q){this.pending=null;reject(Error('Le home-trainer ne répond pas.'));}},4000);});
+   done.catch(()=>{});this.pending=q;log('FTMS → '+hex(bytes));
+   try{await this.cp.writeValueWithResponse(Uint8Array.from(bytes));}catch(e){if(this.pending===q){this.pending=null;clearTimeout(q.timer);}throw e;}
+   return done;
+  };
+  const p=this.queue.then(run,run);this.queue=p.catch(()=>{});return p;
+ }
+ async ensure(){if(!this.controlled){await this.command([0]);this.controlled=true;}if(!this.started){try{await this.command([7]);}catch(e){log('Démarrage FTMS ignoré : '+e.message);}this.started=true;}}
+ async run(bytes){try{await this.ensure();await this.command(bytes);}catch(e){this.controlled=false;throw e;}}
+ setPower(w){return this.run([5,...int16(Math.round(w))]);}
+ setResistance(x){return this.run([4,...(this.oneByte?[Math.round(x)]:int16(Math.round(x*10)))]);}
+ async release(){if(!this.cp)return;if(this.caps.res)return this.setResistance(this.resRange.min);try{await this.run([8,1]);}finally{this.started=false;}}
+ close(){this.closed=true;if(this.pending){clearTimeout(this.pending.timer);this.pending.reject(Error('Home-trainer déconnecté.'));this.pending=null;}bleCleanup(this.subs);}
+}
+
+// FE-C : mêmes pages en ANT+ et sur Bluetooth Tacx. Page 25 = données, 48 = résistance, 49 = puissance cible.
+class FecTrainer{
+ constructor(link,name,transport){this.link=link;this.name=name;this.transport=transport;this.caps={erg:true,res:true};this.powerRange={min:0,max:2000,step:1};this.resRange={min:0,max:100,step:1,unit:'%'};this.minInterval=1000;link.onPage=p=>this.onPage(p);}
+ describe(){return this.transport+' · ERG · résistance';}
+ onPage(p){if(p[0]===0x19){const w=p[5]|((p[6]&15)<<8);feed('trainer',{power:w===0xfff?NaN:w,cadence:p[2]===255?NaN:p[2]});}}
+ setPower(w){const raw=Math.round(clamp(w,0,4000)*4);return this.link.send([0x31,255,255,255,255,255,raw&255,raw>>8]);}
+ setResistance(pct){return this.link.send([0x30,255,255,255,255,255,255,Math.round(clamp(pct,0,100)*2)]);}
+ release(){return this.setResistance(0);}
+ close(){this.link.close();}
+}
+async function tacxLink(svc){
+ const rx=await svc.getCharacteristic(BLE.TACX_RX),tx=await svc.getCharacteristic(BLE.TACX_TX),subs=[],buf=[];
+ const link={onPage:null};
+ await bleSubscribe(tx,e=>{
+  const v=e.target.value;buf.push(...new Uint8Array(v.buffer,v.byteOffset,v.byteLength));
+  while(buf.length){
+   if(buf[0]!==0xa4){buf.shift();continue;}if(buf.length<2)break;const n=buf[1]+4;if(n<5||n>64){buf.shift();continue;}if(buf.length<n)break;
+   const f=buf.splice(0,n),xor=f.slice(0,-1).reduce((a,c)=>a^c,0),sum=f.slice(1,-1).reduce((a,c)=>a+c,0)&255;
+   if(f.at(-1)!==xor&&f.at(-1)!==sum){log('Tacx : trame rejetée.');continue;}
+   if((f[2]===0x4e||f[2]===0x4f)&&f[1]>=9)link.onPage?.(f.slice(4,12));
+  }
+ },subs);
+ link.send=async page=>{const b=[0xa4,9,0x4f,5,...page];b.push(b.reduce((a,c)=>a^c,0));log('Tacx FE-C → '+hex(b));const data=Uint8Array.from(b);if(rx.properties.writeWithoutResponse)await rx.writeValueWithoutResponse(data);else await rx.writeValueWithResponse(data);};
+ link.close=()=>bleCleanup(subs);
+ return link;
+}
+
+async function bleTrainer(ui){
+ const device=await bleRequest({filters:[{services:[BLE.FTMS]},{services:[BLE.TACX]}],optionalServices:[BLE.FTMS,BLE.TACX,BLE.DIS]});
+ let trainer=null;const onLost=()=>ui.lost((device.name||'Home-trainer')+' : connexion Bluetooth perdue.');
+ device.addEventListener('gattserverdisconnected',onLost);
+ const close=()=>{device.removeEventListener('gattserverdisconnected',onLost);try{trainer?.close();}catch{}try{device.gatt.disconnect();}catch{}};
+ try{
+  ui.status('Connexion à '+(device.name||'l’appareil')+'…');
+  const server=await device.gatt.connect();
+  let ftms=null;try{ftms=await server.getPrimaryService(BLE.FTMS);}catch{}
+  if(ftms){trainer=new FtmsTrainer(ftms,device.name);await trainer.init();}
+  else trainer=new FecTrainer(await tacxLink(await server.getPrimaryService(BLE.TACX)),device.name||'Tacx','Bluetooth · Tacx FE-C');
+  return {name:trainer.name,detail:trainer.describe(),ready:true,trainer,close};
+ }catch(e){close();throw e;}
+}
+async function bleSensor(kind,ui){
+ const filters={hr:[{services:[BLE.HRS]}],power:[{services:[BLE.CPS]}],cadence:[{services:[BLE.CSC]},{services:[BLE.CPS]}]}[kind];
+ const device=await bleRequest({filters,optionalServices:[BLE.HRS,BLE.CPS,BLE.CSC,BLE.DIS]});
+ const subs=[],onLost=()=>ui.lost((device.name||'Capteur')+' : connexion Bluetooth perdue.');
+ device.addEventListener('gattserverdisconnected',onLost);
+ const close=()=>{device.removeEventListener('gattserverdisconnected',onLost);bleCleanup(subs);try{device.gatt.disconnect();}catch{}};
+ try{
+  ui.status('Connexion à '+(device.name||'l’appareil')+'…');
+  const server=await device.gatt.connect(),calc=crankCadence();
+  const ch=async(svc,id)=>(await server.getPrimaryService(svc)).getCharacteristic(id);
+  if(kind==='hr')await bleSubscribe(await ch(BLE.HRS,0x2a37),e=>{try{feed('hr',parseHR(e.target.value));}catch(err){log('Cardio : '+err.message);}},subs);
+  else if(kind==='power')await bleSubscribe(await ch(BLE.CPS,0x2a63),e=>{try{feed('power',parseCPS(e.target.value,calc));}catch(err){log('Puissance : '+err.message);}},subs);
+  else{let c,cps=false;try{c=await ch(BLE.CSC,0x2a5b);}catch{c=await ch(BLE.CPS,0x2a63);cps=true;}
+   await bleSubscribe(c,e=>{try{const x=cps?parseCPS(e.target.value,calc):parseCSC(e.target.value,calc);if(Number.isFinite(x.cadence))feed('cadence',{cadence:x.cadence});}catch(err){log('Cadence : '+err.message);}},subs);}
+  return {name:device.name||'Capteur Bluetooth',detail:'Bluetooth',ready:true,close};
+ }catch(e){close();throw e;}
+}
+
+/* ================= ANT+ (clé USB via WebUSB) ================= */
+const ANT_KEY=[0xb9,0xa5,0x21,0xfb,0xbd,0x72,0xc3,0x45];
+const ANT={hr:{type:120,period:8070},power:{type:11,period:8182},cad:{type:122,period:8102},spdcad:{type:121,period:8086},fec:{type:17,period:8192}};
+const ANT_STICKS=[{vendorId:0x0fcf,productId:0x1008},{vendorId:0x0fcf,productId:0x1009}];
+let ant=null;
+class AntChannel{
+ constructor(stick,n,h){this.stick=stick;this.n=n;this.h=h;this.found=false;this.closing=false;this.dead=false;this.ackQ=Promise.resolve();this.ack=null;}
+ onData(page){if(this.closing)return;if(!this.found){this.found=true;this.stick.write(0x4d,[this.n,0x51]).catch(()=>{});this.h.found?.(this);}this.h.data(page,this);}
+ onId(num){this.h.id?.(num,this);}
+ onEvent(code){
+  if(code===5||code===6){const a=this.ack;if(a){this.ack=null;clearTimeout(a.timer);code===5?a.resolve():a.reject(Error('Commande ANT+ non acquittée par le home-trainer.'));}return;}
+  if(code===8&&!this.closing){this.h.status?.('Signal ANT+ perdu, nouvelle recherche…',this);return;}
+  if(code===7){this.onClosed?.();if(!this.closing){this.closing=true;this.stick.release(this);this.dead=true;this.h.lost?.(this.found?'Signal ANT+ perdu.':'Aucun appareil ANT+ trouvé. Pédaler ou porter la ceinture, puis réessayer.',this);}}
+ }
+ send(page){
+  const run=()=>new Promise((resolve,reject)=>{
+   if(this.closing||this.stick.closed)return reject(Error('Canal ANT+ fermé.'));
+   const a={resolve,reject,timer:setTimeout(()=>{if(this.ack===a){this.ack=null;reject(Error('Pas d’acquittement ANT+.'));}},2000)};this.ack=a;
+   log('ANT+ FE-C → '+hex(page));
+   this.stick.write(0x4f,[this.n,...page]).catch(e=>{if(this.ack===a){this.ack=null;clearTimeout(a.timer);reject(e);}});
+  });
+  const p=this.ackQ.then(run,run);this.ackQ=p.catch(()=>{});return p;
+ }
+ async close(){
+  if(this.closing)return;this.closing=true;if(this.stick.closed)return;
+  const closed=new Promise(r=>{this.onClosed=r;setTimeout(r,1500);});
+  try{await this.stick.cmd(0x4c,[this.n]);await closed;}catch{}
+  try{await this.stick.cmd(0x41,[this.n]);}catch{}
+  if(this.stick.ch[this.n]===this)this.stick.ch[this.n]=null;
+ }
+}
+class AntStick{
+ constructor(dev){this.dev=dev;this.buf=[];this.waiters=new Set();this.ch=new Array(8).fill(null);this.closed=false;this.writeQ=Promise.resolve();}
+ static get(){if(ant&&!ant.closed)return Promise.resolve(ant);return AntStick.opening||(AntStick.opening=AntStick.create().finally(()=>{AntStick.opening=null;}));}
+ static async create(){
+  if(!navigator.usb)throw Error('ANT+ nécessite Chrome ou Edge sur ordinateur (WebUSB) et une clé USB ANT+.');
+  let dev=(await navigator.usb.getDevices()).find(d=>ANT_STICKS.some(f=>f.vendorId===d.vendorId&&f.productId===d.productId));
+  if(!dev)dev=await navigator.usb.requestDevice({filters:ANT_STICKS});
+  const s=new AntStick(dev);
+  try{await s.open();}catch(e){s.closed=true;try{await dev.close();}catch{}throw e;}
+  ant=s;return s;
+ }
+ async open(){
+  const d=this.dev;
+  try{await d.open();}catch(e){throw Error('Clé ANT+ inaccessible ('+e.message+'). Fermer les logiciels qui l’utilisent (Zwift, Garmin Express…). Sous Windows, installer le pilote WinUSB : voir le mode d’emploi.');}
+  if(!d.configuration)await d.selectConfiguration(1);
+  const iface=d.configuration.interfaces[0];
+  try{await d.claimInterface(iface.interfaceNumber);}catch(e){throw Error('Clé ANT+ déjà utilisée par un autre onglet ou logiciel ('+e.message+').');}
+  const eps=iface.alternate.endpoints;this.inEp=eps.find(e=>e.direction==='in')?.endpointNumber;this.outEp=eps.find(e=>e.direction==='out')?.endpointNumber;
+  if(this.inEp==null||this.outEp==null)throw Error('Clé ANT+ non reconnue.');
+  this.readLoop();
+  const startup=this.wait(m=>m.id===0x6f,2000).catch(()=>null);
+  await this.write(0x4a,[0]);await startup;await sleep(200);
+  for(let i=0;;i++){try{await this.cmd(0x46,[0,...ANT_KEY]);break;}catch(e){if(i>=2)throw e;await sleep(400);}}
+  log('Clé ANT+ prête : '+(d.productName||'ANT USB')+'.');
+ }
+ static frame(id,data){const b=[0xa4,data.length,id,...data];b.push(b.reduce((a,c)=>a^c,0));return Uint8Array.from(b);}
+ write(id,data){const f=AntStick.frame(id,data);const p=this.writeQ.then(async()=>{if(this.closed)throw Error('Clé ANT+ déconnectée.');const r=await this.dev.transferOut(this.outEp,f);if(r.status!=='ok')throw Error('Écriture ANT+ refusée.');});this.writeQ=p.catch(()=>{});return p;}
+ wait(match,timeout=1000){return new Promise((resolve,reject)=>{const w={match,resolve,reject};w.timer=setTimeout(()=>{this.waiters.delete(w);reject(Error('La clé ANT+ ne répond pas.'));},timeout);this.waiters.add(w);});}
+ async cmd(id,data){const ch=data[0],resp=this.wait(m=>m.id===0x40&&m.d[0]===ch&&m.d[1]===id);resp.catch(()=>{});await this.write(id,data);const m=await resp;if(m.d[2]!==0)throw Error('Clé ANT+ : commande 0x'+id.toString(16)+' refusée (code '+m.d[2]+').');}
+ async readLoop(){
+  try{while(!this.closed){const r=await this.dev.transferIn(this.inEp,64);if(r.status==='stall'){await this.dev.clearHalt('in',this.inEp);continue;}if(r.data&&r.data.byteLength)this.push(new Uint8Array(r.data.buffer,r.data.byteOffset,r.data.byteLength));}}
+  catch(e){if(!this.closed)this.fail('Clé ANT+ : liaison interrompue ('+e.message+').');}
+ }
+ push(bytes){
+  const b=this.buf;b.push(...bytes);
+  while(b.length){if(b[0]!==0xa4){b.shift();continue;}if(b.length<4)break;const n=b[1]+4;if(n>64){b.shift();continue;}if(b.length<n)break;const f=b.splice(0,n);if(f.reduce((a,c)=>a^c,0)!==0)continue;this.dispatch(f[2],f.slice(3,-1));}
+ }
+ dispatch(id,d){
+  const m={id,d};for(const w of [...this.waiters])if(w.match(m)){this.waiters.delete(w);clearTimeout(w.timer);w.resolve(m);}
+  if(id!==0x4e&&id!==0x4f&&id!==0x40&&id!==0x51)return;
+  const c=this.ch[d[0]];if(!c)return;
+  if(id===0x4e||id===0x4f)c.onData(d.slice(1,9));
+  else if(id===0x40&&d[1]===1)c.onEvent(d[2]);
+  else if(id===0x51)c.onId(d[1]|(d[2]<<8)|((d[4]>>4)<<16),d[3]);
+ }
+ async openChannel(profile,h){
+  const n=this.ch.findIndex(x=>x===null);if(n<0)throw Error('Plus de canal ANT+ disponible.');
+  const c=new AntChannel(this,n,h);this.ch[n]=c;
+  try{await this.cmd(0x42,[n,0x00,0]);await this.cmd(0x51,[n,0,0,profile.type,0]);await this.cmd(0x44,[n,12]);await this.cmd(0x43,[n,profile.period&255,profile.period>>8]);await this.cmd(0x45,[n,57]);await this.cmd(0x4b,[n]);}
+  catch(e){c.closing=true;try{await this.cmd(0x41,[n]);}catch{}if(this.ch[n]===c)this.ch[n]=null;throw e;}
+  return c;
+ }
+ release(c){this.cmd(0x41,[c.n]).catch(()=>{}).finally(()=>{if(this.ch[c.n]===c)this.ch[c.n]=null;});}
+ fail(msg){
+  if(this.closed)return;this.closed=true;
+  for(const w of this.waiters){clearTimeout(w.timer);w.reject(Error(msg));}this.waiters.clear();
+  for(const c of this.ch)if(c&&!c.closing){c.closing=true;c.dead=true;c.h.lost?.(msg,c);}this.ch.fill(null);
+  if(ant===this)ant=null;this.dev.close().catch(()=>{});log(msg);
+ }
+}
+AntStick.opening=null;
+navigator.usb?.addEventListener('disconnect',e=>{if(ant&&e.device===ant.dev)ant.fail('Clé ANT+ retirée.');});
+
+async function antConnect(kind,ui){
+ ui.status('Ouverture de la clé ANT+…');
+ const stick=await AntStick.get();
+ const label={trainer:'Home-trainer FE-C',hr:'Ceinture cardio',power:'Capteur de puissance',cadence:'Capteur de cadence'}[kind];
+ ui.status(kind==='hr'?'Recherche (30 s) : porter la ceinture…':kind==='trainer'?'Recherche (30 s) : allumer le home-trainer…':'Recherche (30 s) : pédaler…');
+ const channels=[];let winner=null;
+ const link={onPage:null,send:page=>winner?winner.send(page):Promise.reject(Error('Home-trainer ANT+ pas encore trouvé.')),close(){}};
+ const trainer=kind==='trainer'?new FecTrainer(link,label,'ANT+ FE-C'):null;
+ const handle={name:label,detail:'ANT+',trainer,ready:false,close:()=>{for(const c of channels)c.close();}};
+ const profiles=kind==='cadence'?[ANT.cad,ANT.spdcad]:[{trainer:ANT.fec,hr:ANT.hr,power:ANT.power}[kind]];
+ try{
+  for(const prof of profiles){
+   const calc=crankCadence();
+   channels.push(await stick.openChannel(prof,{
+    found:c=>{if(winner)return;winner=c;for(const o of channels)if(o!==c)o.close();ui.found(label,'ANT+');},
+    id:num=>{handle.name=label+' #'+num;ui.found(handle.name,'ANT+ · n° '+num);},
+    data:(p,c)=>{if(winner!==c)return;
+     if(kind==='hr'){if(p[7]>0)feed('hr',{hr:p[7]});}
+     else if(kind==='power'){if(p[0]===0x10)feed('power',{power:p[6]|(p[7]<<8),cadence:p[3]===255?NaN:p[3]});}
+     else if(kind==='cadence'){const x=prof.type===121?calc(p[2]|(p[3]<<8),p[0]|(p[1]<<8)):calc(p[6]|(p[7]<<8),p[4]|(p[5]<<8));if(Number.isFinite(x))feed('cadence',{cadence:x});}
+     else link.onPage?.(p);},
+    status:msg=>ui.status(msg),
+    lost:(msg,c)=>{if(winner===c||(!winner&&channels.length===profiles.length&&channels.every(x=>x.dead)))ui.lost(msg);}
+   }));
+  }
+ }catch(e){handle.close();throw e;}
+ return handle;
+}
+
+/* ================= Appareils (cartes) ================= */
+const SLOT_DEF={trainer:'Home-trainer',hr:'Cardio',power:'Capteur de puissance',cadence:'Capteur de cadence'};
+const SLOT_HINT={trainer:'Bluetooth FTMS ou ANT+ FE-C',hr:'Ceinture ou brassard',power:'Pédales, manivelle… (facultatif)',cadence:'Si le home-trainer ne la donne pas'};
+const CONNECT={
+ trainer:{ble:bleTrainer,ant:ui=>antConnect('trainer',ui)},
+ hr:{ble:ui=>bleSensor('hr',ui),ant:ui=>antConnect('hr',ui)},
+ power:{ble:ui=>bleSensor('power',ui),ant:ui=>antConnect('power',ui)},
+ cadence:{ble:ui=>bleSensor('cadence',ui),ant:ui=>antConnect('cadence',ui)}
+};
+const slots={};
+function buildSlots(){
+ for(const [key,label] of Object.entries(SLOT_DEF)){
+  const el=document.createElement('div');el.className='dev';
+  el.innerHTML=`<div class="dev-head"><span class="dot"></span><span>${label}</span></div><div class="dev-name"></div><div class="dev-detail"></div><div class="dev-actions"><button type="button" data-act="ble">Bluetooth</button><button type="button" data-act="ant">ANT+</button><button type="button" data-act="cancel">Annuler</button><button type="button" data-act="off">Déconnecter</button></div>`;
+  $('devices').append(el);
+  slots[key]={key,el,state:'off',name:'',detail:SLOT_HINT[key],handle:null,found:null,token:0};
+  el.addEventListener('click',e=>{const act=e.target.closest('button')?.dataset.act;if(act==='ble'||act==='ant')connectSlot(key,act);else if(act==='cancel'||act==='off')dropSlot(key);});
+  renderSlot(key);
+ }
+}
+function renderSlot(key){
+ const s=slots[key],el=s.el;el.dataset.state=s.state;
+ el.querySelector('.dev-name').textContent=s.state==='off'?'Non connecté':s.name||'…';
+ el.querySelector('.dev-detail').textContent=s.detail;
+ const show=(a,v)=>{el.querySelector(`[data-act=${a}]`).hidden=!v;};
+ show('ble',s.state==='off');show('ant',s.state==='off');show('cancel',s.state==='connecting');show('off',s.state==='on');
+ el.querySelector('[data-act=ble]').disabled=!navigator.bluetooth;el.querySelector('[data-act=ant]').disabled=!navigator.usb;
+}
+async function connectSlot(key,via){
+ const s=slots[key];if(s.state!=='off')return;
+ const token=++s.token,alive=()=>s.token===token;
+ Object.assign(s,{state:'connecting',name:via==='ant'?'Recherche ANT+…':'Bluetooth…',detail:via==='ant'?'':'Choisir l’appareil dans la fenêtre du navigateur',found:null,handle:null});renderSlot(key);
+ const ui={
+  status:msg=>{if(alive()&&s.state==='connecting'){s.detail=msg;renderSlot(key);}},
+  found:(name,detail)=>{if(!alive())return;s.found={name,detail};if(s.handle)activateSlot(key);},
+  lost:msg=>{if(alive())dropSlot(key,msg);}
+ };
+ try{
+  const h=await CONNECT[key][via](ui);
+  if(!alive()){h.close();return;}
+  s.handle=h;if(h.ready)s.found={name:h.name,detail:h.detail};if(s.found)activateSlot(key);
+ }catch(e){
+  if(!alive())return;Object.assign(s,{state:'off',detail:SLOT_HINT[key]});renderSlot(key);
+  if(e.name==='NotFoundError'&&/select|chooser|cancel/i.test(e.message))log('Choix d’appareil annulé.');else toast(e.message,'error');
+ }
+}
+function activateSlot(key){
+ const s=slots[key],first=s.state!=='on';s.state='on';s.name=s.found.name;s.detail=s.found.detail;renderSlot(key);
+ if(first){log(SLOT_DEF[key]+' connecté : '+s.name+' ('+s.detail+')');if(key==='trainer')activateTrainer(s.handle.trainer);toast(SLOT_DEF[key]+' connecté : '+s.name);}
+}
+function dropSlot(key,msg){
+ const s=slots[key],was=s.state,h=s.handle;s.token++;
+ Object.assign(s,{state:'off',detail:SLOT_HINT[key],handle:null,found:null});
+ try{h?.close();}catch{}
+ clearSource(key);renderSlot(key);
+ if(key==='trainer'&&was==='on')deactivateTrainer();
+ if(msg)toast(msg,'error');else if(was==='on')log(SLOT_DEF[key]+' déconnecté.');
+}
+function renderSlotFreshness(){
+ for(const key in slots){const s=slots[key];if(s.state!=='on')continue;const at=lastFeed[key],age=at?(Date.now()-at)/1000:null;
+  const d=s.found.detail+(age===null?' · en attente de données':age>5?` · ⚠ aucune donnée depuis ${Math.floor(age)} s`:'');
+  if(d!==s.detail){s.detail=d;s.el.querySelector('.dev-detail').textContent=d;}}
+}
+
+/* ================= Pilotage ================= */
+let trainer=null;
+const ctl={mode:'free',erg:100,res:0,applied:null,okAt:0,sentAt:0,busy:false,busyFor:null,error:null};
+const KEEPALIVE=5000;
+function activateTrainer(t){
+ trainer=t;Object.assign(ctl,{mode:'free',applied:{mode:'free'},okAt:Date.now(),sentAt:0,busy:false,busyFor:null,error:null});
+ ctl.erg=clamp(ctl.erg,t.powerRange.min,t.powerRange.max);ctl.res=t.resRange?t.resRange.min:0;
+ if(!t.caps.erg&&!t.caps.res)toast('Ce home-trainer envoie ses mesures mais n’accepte pas de consigne.');
+ render();
+}
+function deactivateTrainer(){
+ trainer=null;Object.assign(ctl,{busy:false,busyFor:null,applied:null,error:null});
+ if(ses.state==='running'&&wkActive()){pause();toast('Home-trainer déconnecté : séance mise en pause.','error');}
+ render();
+}
+const ACTIVE=['waiting','running','autopause'];
+const wkActive=()=>!!wk.proto&&ACTIVE.includes(wk.state);
+const wkGoverning=()=>!!wk.proto&&(ACTIVE.includes(wk.state)||wk.state==='paused');
+const drives=()=>!!trainer?.caps.erg;
+const byWorkout=()=>wkGoverning()&&drives();
+function wanted(){
+ if(!trainer)return null;
+ if(byWorkout())return wk.state==='running'?{mode:'erg',value:wkTarget()}:{mode:'free'};
+ if(ctl.mode==='erg'&&trainer.caps.erg)return {mode:'erg',value:ctl.erg};
+ if(ctl.mode==='res'&&trainer.caps.res)return {mode:'res',value:ctl.res};
+ return {mode:'free'};
+}
+const sameCmd=(a,b)=>!!a&&!!b&&a.mode===b.mode&&(a.mode==='free'||a.value===b.value);
+async function syncTrainer(){
+ const t=trainer;if(!t||ctl.busy||(!t.caps.erg&&!t.caps.res))return;
+ const w=wanted();if(!w)return;const now=Date.now(),same=sameCmd(ctl.applied,w);
+ if(same&&(w.mode==='free'||now-ctl.okAt<KEEPALIVE))return;
+ if(now-ctl.sentAt<(ctl.error?2000:t.minInterval))return;
+ ctl.busy=true;ctl.busyFor=t;ctl.sentAt=now;
+ try{
+  if(w.mode==='erg')await t.setPower(Math.round(w.value));else if(w.mode==='res')await t.setResistance(w.value);else await t.release();
+  if(trainer!==t)return;
+  if(!same)log('Consigne appliquée : '+(w.mode==='erg'?Math.round(w.value)+' W':w.mode==='res'?'résistance '+w.value:'libre'));
+  ctl.applied=w;ctl.okAt=Date.now();ctl.error=null;
+ }catch(e){if(trainer!==t)return;if(ctl.error!==e.message)log('Consigne refusée : '+e.message);ctl.error=e.message;ctl.applied=null;}
+ finally{if(ctl.busyFor===t){ctl.busy=false;ctl.busyFor=null;}}
+}
+function stepSizes(){if(ctl.mode==='res'&&trainer?.resRange){const s=Math.max(trainer.resRange.step,1);return [s,s*5];}return [5,25];}
+function setValue(x){
+ if(!trainer||byWorkout())return;
+ if(ctl.mode==='erg'){const r=trainer.powerRange;ctl.erg=clamp(Math.round(x),r.min,r.max);}
+ else if(ctl.mode==='res'){const r=trainer.resRange;ctl.res=+clamp(r.min+Math.round((x-r.min)/r.step)*r.step,r.min,r.max).toFixed(2);}
+ render();syncTrainer();
+}
+function nudge(d){if(!trainer||byWorkout()||ctl.mode==='free')return;const [small,big]=stepSizes();const cur=ctl.mode==='erg'?ctl.erg:ctl.res;setValue(cur+Math.sign(d)*(Math.abs(d)===2?big:small));}
+for(const b of document.querySelectorAll('.seg button'))b.onclick=()=>{const m=b.dataset.mode;if(!trainer||byWorkout())return;if(m==='erg'&&!trainer.caps.erg||m==='res'&&!trainer.caps.res)return;ctl.mode=m;render();syncTrainer();};
+for(const b of document.querySelectorAll('.stepper button'))b.onclick=()=>nudge(+b.dataset.d);
+$('ctlValue').addEventListener('change',()=>{const x=num($('ctlValue').value);if(Number.isFinite(x))setValue(x);else render();});
+$('ctlValue').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('ctlValue').blur();}});
+document.addEventListener('keydown',e=>{
+ if(document.querySelector('dialog[open]'))return;
+ const tag=e.target.tagName;if((tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA')&&e.target!==$('ctlValue'))return;
+ const d={ArrowUp:1,ArrowDown:-1,PageUp:2,PageDown:-2}[e.key];if(!d)return;
+ if(e.target===$('ctlValue'))$('ctlValue').blur();
+ e.preventDefault();nudge(d);
+});
+
+/* ================= Séance et enregistrement ================= */
+const ses={state:'stopped',activeMs:0,since:0,rec:null};
+const sessionTime=()=>ses.activeMs+(ses.state==='running'?performance.now()-ses.since:0);
+function recordSample(force=false){
+ if(ses.state!=='running'||!ses.rec)return;
+ const r=ses.rec,now=Date.now(),sec=Math.floor(now/1000);if(!force&&r.lastSec===sec)return;r.lastSec=sec;
+ const power=metric('power'),cadence=metric('cadence'),hr=metric('hr');if(power===null&&cadence===null&&hr===null)return;
+ const w=wanted();
+ r.samples.push({t:now,elapsed:sessionTime()/1000,power:power===null?undefined:clamp(Math.round(power),0,65534),cadence:cadence===null?undefined:clamp(cadence,0,254),hr:hr===null?undefined:clamp(Math.round(hr),0,254),target:w?.mode==='erg'?Math.round(w.value):wkActive()?wkTarget():undefined,step:wkActive()?wkIndex()+1:undefined});
+}
+let wakeLock=null;
+async function keepAwake(on){try{if(on&&!wakeLock&&navigator.wakeLock&&!document.hidden){wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null;});}else if(!on&&wakeLock){await wakeLock.release();wakeLock=null;}}catch{}}
+function play(){
+ if(ses.state==='running'){if(wk.proto&&(wk.state==='idle'||wk.state==='done')){startWorkout();render();}return;}
+ if(ses.state==='stopped'){
+  const r=ses.rec;if(r&&r.stopped&&!r.exported&&r.samples.length>=30&&!confirm('La séance précédente n’a pas été exportée (.FIT / .CSV). Démarrer une nouvelle séance quand même ?'))return;
+  ses.activeMs=0;ses.rec={startMs:Date.now(),endMs:null,timerMs:0,samples:[],events:[],stopped:false,exported:false,lastSec:null};
+  if(wk.proto)startWorkout();log('Séance démarrée.');
+ }else if(wk.proto&&wk.state==='paused')wk.state='waiting';
+ ses.state='running';ses.since=performance.now();ses.rec.events.push({t:Date.now(),type:0});wk.last=performance.now();
+ keepAwake(true);render();syncTrainer();
+}
+function pause(){
+ if(ses.state!=='running')return;
+ recordSample(true);ses.activeMs+=performance.now()-ses.since;ses.state='paused';ses.rec.events.push({t:Date.now(),type:1});
+ if(wkActive()){wk.state='paused';wk.breakTrace=true;}
+ ctl.mode='free';keepAwake(false);log('Séance en pause.');render();syncTrainer();
+}
+function stop(){
+ if(ses.state!=='stopped'){
+  if(ses.state==='running'){recordSample(true);ses.activeMs+=performance.now()-ses.since;}
+  const r=ses.rec;r.timerMs=ses.activeMs;r.endMs=Date.now();r.events.push({t:r.endMs,type:4});r.stopped=true;ses.state='stopped';
+  log('Séance arrêtée : '+r.samples.length+' points enregistrés.');
+ }
+ if(wkGoverning()){wk.state='done';wk.stoppedEarly=true;}
+ ctl.mode='free';keepAwake(false);render();syncTrainer();
+}
+$('btnPlay').onclick=play;$('btnPause').onclick=pause;$('btnStop').onclick=stop;
+
+// Encodeur FIT (activité) : messages standard, little endian, CRC d'en-tête et de fichier.
+function fitCRC(bytes){const table=[0,0xCC01,0xD801,0x1400,0xF001,0x3C00,0x2800,0xE401,0xA001,0x6C00,0x7800,0xB401,0x5000,0x9C01,0x8801,0x4400];let crc=0;for(const b of bytes){let t=table[crc&15];crc=((crc>>4)&0xFFF)^t^table[b&15];t=table[crc&15];crc=((crc>>4)&0xFFF)^t^table[(b>>4)&15];}return crc;}
+function encodeFIT(activity){
+ if(!activity?.stopped||!activity.samples.length)throw Error('Arrêter une séance contenant des mesures avant de l’exporter.');
+ const stamp=ms=>Math.floor(ms/1000)-631065600,chunks=[],defs=new Map();
+ function define(local,global,fields){defs.set(local,fields);const a=new Uint8Array(6+fields.length*3),v=new DataView(a.buffer);a.set([0x40|local,0,0]);v.setUint16(3,global,true);a[5]=fields.length;fields.forEach((f,i)=>a.set(f,6+i*3));chunks.push(a);}
+ function write(local,values){const fields=defs.get(local),a=new Uint8Array(1+fields.reduce((n,f)=>n+f[1],0)),v=new DataView(a.buffer);a[0]=local;let pos=1;fields.forEach((f,i)=>{const val=values[i]??(f[1]===1?255:f[1]===2?65535:0xFFFFFFFF);if(f[1]===1)v.setUint8(pos,val);else if(f[1]===2)v.setUint16(pos,val,true);else v.setUint32(pos,val,true);pos+=f[1];});chunks.push(a);}
+ define(0,0,[[0,1,0],[1,2,0x84],[2,2,0x84],[4,4,0x86]]);write(0,[4,255,1,stamp(activity.startMs)]);
+ define(1,21,[[253,4,0x86],[0,1,0],[1,1,0],[4,1,2]]);
+ define(2,20,[[253,4,0x86],[3,1,2],[4,1,2],[7,2,0x84],[53,1,2]]);
+ define(3,19,[[254,2,0x84],[253,4,0x86],[0,1,0],[1,1,0],[2,4,0x86],[7,4,0x86],[8,4,0x86],[25,1,0],[39,1,0]]);
+ define(4,18,[[254,2,0x84],[253,4,0x86],[0,1,0],[1,1,0],[2,4,0x86],[5,1,0],[6,1,0],[7,4,0x86],[8,4,0x86],[25,2,0x84],[26,2,0x84]]);
+ define(5,34,[[253,4,0x86],[0,4,0x86],[1,2,0x84],[2,1,0],[3,1,0],[4,1,0]]);
+ const items=[...activity.events.map(e=>({...e,kind:'event'})),...activity.samples.map(s=>({...s,kind:'record'}))];
+ const order=x=>x.kind==='record'?1:x.type===0?0:2;items.sort((a,b)=>a.t-b.t||order(a)-order(b));
+ for(const x of items){if(x.kind==='event'){write(1,[stamp(x.t),0,x.type,0]);continue;}const cadence=Number.isFinite(x.cadence)?Math.floor(x.cadence):undefined;write(2,[stamp(x.t),x.hr,cadence,x.power,cadence===undefined?undefined:Math.round((x.cadence-cadence)*128)]);}
+ const end=stamp(activity.endMs),start=stamp(activity.startMs),elapsed=Math.round(activity.endMs-activity.startMs),timer=Math.round(activity.timerMs);
+ write(3,[0,end,9,1,start,elapsed,timer,2,6]);write(4,[0,end,8,1,start,2,6,elapsed,timer,0,1]);write(5,[end,timer,1,0,26,1]);
+ const size=chunks.reduce((n,c)=>n+c.length,0),file=new Uint8Array(14+size+2),view=new DataView(file.buffer);file[0]=14;file[1]=0x20;view.setUint16(2,21218,true);view.setUint32(4,size,true);file.set([46,70,73,84],8);view.setUint16(12,fitCRC(file.subarray(0,12)),true);let pos=14;for(const c of chunks){file.set(c,pos);pos+=c.length;}view.setUint16(pos,fitCRC(file.subarray(0,pos)),true);return file;
+}
+function csvHour(ms){const d=new Date(ms),pad=(n,s=2)=>String(n).padStart(s,'0'),o=-d.getTimezoneOffset();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}${o>=0?'+':'-'}${pad(Math.floor(Math.abs(o)/60))}:${pad(Math.abs(o)%60)}`;}
+function encodeCSV(r){
+ const m=mass(),n=x=>Number.isFinite(x)?String(Math.round(x*100)/100).replace('.',','):'';
+ const lines=['Heure;Temps (s);Cible (W);Puissance (W);Cadence (tr/min);FC (bpm);Étape'+(m?';Puissance (W/kg)':'')];
+ for(const s of r.samples)lines.push([csvHour(s.t),n(Math.round(s.elapsed)),n(s.target),n(s.power),n(s.cadence),n(s.hr),s.step??'',...(m?[n(Number.isFinite(s.power)?s.power/m:NaN)]:[])].join(';'));
+ return '\ufeff'+lines.join('\r\n')+'\r\n';
+}
+function exportName(ext){const subj=$('subject').value.normalize('NFKC').replace(/[<>:"/\\|?*\u0000-\u001f]/g,' ').trim().replace(/\s+/g,'_').replace(/[. ]+$/,'').slice(0,60)||'Seance';const d=new Date(ses.rec.startMs),p=n=>String(n).padStart(2,'0');return `${subj}_${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}h${p(d.getMinutes())}.${ext}`;}
+$('btnFit').onclick=()=>{try{download(new Blob([encodeFIT(ses.rec)],{type:'application/octet-stream'}),exportName('fit'));ses.rec.exported=true;toast('Fichier FIT exporté ('+ses.rec.samples.length+' points).');}catch(e){toast(e.message,'error');}};
+$('btnCsv').onclick=()=>{try{if(!ses.rec?.stopped)throw Error('Arrêter la séance avant l’export.');download(new Blob([encodeCSV(ses.rec)],{type:'text/csv;charset=utf-8'}),exportName('csv'));ses.rec.exported=true;toast('Fichier CSV exporté ('+ses.rec.samples.length+' points).');}catch(e){toast(e.message,'error');}};
+
+/* ================= Programme en cours ================= */
+const wk={proto:null,steps:[],prefix:[0],total:0,state:'idle',elapsed:0,intensity:100,measured:[],lowSince:0,last:0,dirty:true,traceDirty:false,ymax:100,breakTrace:true,stoppedEarly:false};
+function expand(p){const f=ftp()||200,conv=x=>x==null?null:(p.unit==='ftp'?x*f/100:x),out=[];for(let r=0;r<(p.repeats||1);r++)for(const s of p.steps)out.push({d:s.d,a:conv(s.a),b:conv(s.b),src:s});return out;}
+function rebuildWorkout(){const p=wk.proto;wk.steps=p?expand(p):[];wk.prefix=[0];for(const s of wk.steps)wk.prefix.push(wk.prefix.at(-1)+s.d);wk.total=wk.prefix.at(-1);wk.elapsed=Math.min(wk.elapsed,wk.total*1000);wk.dirty=true;}
+function loadWorkout(p){
+ if(wkGoverning())ctl.mode='free';
+ Object.assign(wk,{proto:p,state:'idle',elapsed:0,measured:[],intensity:100,breakTrace:true,stoppedEarly:false,lowSince:0});
+ rebuildWorkout();prefs.lastProto=p?.id||null;savePrefs();refreshSelect();render();
+}
+function wkIndex(ms=wk.elapsed){const t=ms/1000;let i=0;while(i<wk.steps.length-1&&wk.prefix[i+1]<=t)i++;return i;}
+function wkTarget(){
+ if(!wk.steps.length)return 0;const i=wkIndex(),s=wk.steps[i],local=clamp(wk.elapsed/1000-wk.prefix[i],0,s.d);
+ let w=(s.b==null?s.a:s.a+(s.b-s.a)*local/s.d)*wk.intensity/100;if(trainer)w=clamp(w,trainer.powerRange.min,trainer.powerRange.max);
+ return Math.max(0,Math.round(w));
+}
+function startWorkout(){Object.assign(wk,{elapsed:0,measured:[],breakTrace:true,state:'waiting',lowSince:0,dirty:true,stoppedEarly:false});log('Programme lancé : '+wk.proto.name);}
+function finishWorkout(){wk.state='done';wk.stoppedEarly=false;log('Programme terminé.');toast('Programme terminé ✓ — séance arrêtée, export disponible.');stop();}
+function sampleTrace(){const p=metric('power');if(p===null)return;const t=wk.elapsed/1000,last=wk.measured.at(-1);if(last&&t>=last.t&&t-last.t<1)return;wk.measured.push({t,w:p,gap:wk.breakTrace||!last||t<last.t});wk.breakTrace=false;if(p>wk.ymax)wk.dirty=true;wk.traceDirty=true;}
+function tickWorkout(now){
+ const dt=wk.last?now-wk.last:0;wk.last=now;
+ if(!wkActive()||ses.state!=='running')return;
+ const ped=pedaling();
+ if(wk.state==='running'){
+  if(ped)wk.lowSince=0;else if(!wk.lowSince)wk.lowSince=now;else if(now-wk.lowSince>3000){wk.state='autopause';wk.breakTrace=true;log('Programme : pause automatique, pédalage arrêté.');return;}
+  wk.elapsed=Math.min(wk.total*1000,wk.elapsed+dt);sampleTrace();
+  if(wk.elapsed>=wk.total*1000)finishWorkout();
+ }else if(ped){wk.state='running';wk.lowSince=0;log('Programme : pédalage détecté, '+(wk.elapsed?'reprise.':'départ.'));}
+}
+function skip(dir){
+ if(!wkGoverning())return;const i=wkIndex(),local=wk.elapsed/1000-wk.prefix[i];
+ const ni=dir>0?i+1:(local>3?i:i-1);if(ni>=wk.steps.length){finishWorkout();return;}
+ wk.elapsed=wk.prefix[Math.max(0,ni)]*1000;wk.breakTrace=true;log('Programme : passage à l’étape '+(Math.max(0,ni)+1)+'.');render();syncTrainer();
+}
+$('wkPrev').onclick=()=>skip(-1);$('wkSkip').onclick=()=>skip(1);
+$('wkMinus').onclick=()=>{wk.intensity=clamp(wk.intensity-5,50,150);wk.dirty=true;log('Intensité '+wk.intensity+' %');render();syncTrainer();};
+$('wkPlus').onclick=()=>{wk.intensity=clamp(wk.intensity+5,50,150);wk.dirty=true;log('Intensité '+wk.intensity+' %');render();syncTrainer();};
+
+/* ================= Graphique ================= */
+function zoneColor(w){const f=ftp();if(!f)return '#3b8fd4';const p=w/f*100;return p<56?'#8ea4b8':p<76?'#3b8fd4':p<91?'#3aa968':p<106?'#e3b22b':p<121?'#ec8530':'#d8475a';}
+function drawChart(el,steps,runtime=false,minMax=0){
+ const total=steps.reduce((a,s)=>a+s.d,0);if(!total){el.innerHTML='';return {ymax:100,total:0};}
+ const peak=Math.max(10,minMax,...steps.map(s=>Math.max(s.a,s.b??s.a))),ymax=Math.ceil(peak*1.15/10)*10,H=100,y=w=>(H-clamp(w/ymax,0,1)*H).toFixed(2);
+ let t=0,parts='';
+ steps.forEach((s,i)=>{const x0=t/total*1000,x1=Math.max(x0+.2,(t+s.d)/total*1000-.4),end=s.b??s.a;
+  parts+=`<path d="M${x0.toFixed(2)} ${H}V${y(s.a)}L${x1.toFixed(2)} ${y(end)}V${H}Z" style="fill:${zoneColor((s.a+end)/2)}"><title>Étape ${i+1} · ${fmt(s.d)} · ${s.b==null?Math.round(s.a)+' W':Math.round(s.a)+' → '+Math.round(end)+' W'}</title></path>`;t+=s.d;});
+ const rt=runtime?`<rect data-role="shade" class="done-shade" x="0" y="0" width="0" height="${H}"/><path data-role="trace" class="trace" d=""/><line data-role="progress" class="progress" x1="0" x2="0" y1="0" y2="${H}"/>`:'';
+ el.innerHTML=`<svg viewBox="0 0 1000 ${H}" preserveAspectRatio="none" role="img" aria-label="Profil de puissance">${parts}${rt}</svg><span class="axis">0–${ymax} W</span>`;
+ return {ymax,total};
+}
+
+/* ================= Programmes enregistrés ================= */
+let protocols=[];
+function validProto(p){
+ const name=String(p?.name??'').trim();if(!name||name.length>80)throw Error('Donner un nom au programme (80 caractères maximum).');
+ const unit=p.unit==='ftp'?'ftp':'w',max=unit==='ftp'?300:2000;
+ const repeats=Number(p.repeats??1);if(!Number.isInteger(repeats)||repeats<1||repeats>50)throw Error('Répétitions : nombre entier de 1 à 50.');
+ if(!Array.isArray(p.steps)||!p.steps.length||p.steps.length>300)throw Error('Le programme doit contenir de 1 à 300 étapes.');
+ const ok=x=>Number.isFinite(x)&&x>=0&&x<=max;
+ const steps=p.steps.map((s,i)=>{const d=Number(s.d),a=Number(s.a),b=s.b==null||s.b===''?null:Number(s.b);
+  if(!Number.isInteger(d)||d<1||d>86400)throw Error(`Étape ${i+1} : durée invalide.`);
+  if(!ok(a)||(b!==null&&!ok(b)))throw Error(`Étape ${i+1} : intensité entre 0 et ${max} ${unit==='ftp'?'% FTP':'W'}.`);
+  return b===null||b===a?{d,a}:{d,a,b};});
+ return {id:typeof p.id==='string'&&p.id?p.id:uid(),name,unit,repeats,steps};
+}
+function convertOld(list){const out=[];let skipped=0;for(const p of Array.isArray(list)?list:[]){try{if(p.unit==='wkg'||p.steps?.some(s=>s.unit==='wkg')){skipped++;continue;}out.push(validProto({name:p.name,unit:'w',repeats:p.repeats??1,steps:p.steps.map(s=>({d:Number(s.seconds),a:Number(s.watts),b:s.ramp?Number(s.endWatts):null}))}));}catch{skipped++;}}return {list:out,skipped};}
+function templates(){
+ const rep=(n,arr)=>Array.from({length:n},()=>arr.map(s=>({...s}))).flat();
+ return [
+  {name:'Endurance 45 min',unit:'ftp',steps:[{d:600,a:45,b:65},{d:1800,a:65},{d:300,a:65,b:45}]},
+  {name:'Fractionné 30/30 × 10',unit:'ftp',steps:[{d:600,a:45,b:65},...rep(10,[{d:30,a:120},{d:30,a:50}]),{d:300,a:50}]},
+  {name:'Fractionné 4 × 4 min',unit:'ftp',steps:[{d:600,a:45,b:65},...rep(4,[{d:240,a:110},{d:180,a:50}]),{d:300,a:50}]},
+  {name:'Seuil 3 × 8 min',unit:'ftp',steps:[{d:600,a:45,b:65},...rep(3,[{d:480,a:95},{d:240,a:55}]),{d:300,a:50}]},
+  {name:'Test par paliers +25 W / min',unit:'w',steps:[{d:180,a:50},...Array.from({length:18},(_,i)=>({d:60,a:75+25*i}))]},
+  {name:'Test rampe +25 W / min',unit:'w',steps:[{d:180,a:50},{d:1080,a:50,b:500}]}
+ ].map(validProto);
+}
+function storeProtocols(){if(!writeJSON('trbike2-protocols',protocols))toast('Enregistrement impossible dans ce navigateur (stockage plein ou bloqué).','error');}
+function initProtocols(){
+ const raw=readJSON('trbike2-protocols',null);
+ if(Array.isArray(raw)){protocols=raw.flatMap(p=>{try{return [validProto(p)];}catch{return [];}});return;}
+ const old=convertOld(readJSON('trbike-programs',[]));protocols=[...old.list,...templates()];storeProtocols();
+ if(old.list.length)setTimeout(()=>toast(old.list.length+' programme(s) de l’ancienne version repris'+(old.skipped?` (${old.skipped} en W/kg non repris)`:'')+'.'),600);
+}
+const protoSeconds=p=>p.repeats*p.steps.reduce((a,s)=>a+s.d,0);
+function refreshSelect(){
+ const s=$('protoSelect');s.replaceChildren(new Option('— Pilotage libre, sans programme —',''));
+ for(const p of protocols)s.append(new Option(`${p.name} · ${fmt(protoSeconds(p))}${p.unit==='ftp'?' · % FTP':''}`,p.id));
+ s.value=wk.proto&&protocols.some(p=>p.id===wk.proto.id)?wk.proto.id:'';
+}
+$('protoSelect').onchange=()=>{
+ const p=protocols.find(x=>x.id===$('protoSelect').value)||null;
+ if(wkGoverning()&&p?.id!==wk.proto.id&&!confirm('Un programme est en cours. Le remplacer ? La séance continue.')){refreshSelect();return;}
+ loadWorkout(p);syncTrainer();
+};
+$('protoExport').onclick=()=>download(new Blob([JSON.stringify({format:'tr-bike-protocols',version:2,protocols},null,2)],{type:'application/json'}),'TR_Bike_programmes.json');
+$('protoImport').onclick=()=>$('protoFile').click();
+$('protoFile').onchange=async()=>{
+ const file=$('protoFile').files[0];$('protoFile').value='';if(!file)return;
+ try{
+  if(file.size>1e6)throw Error('Fichier trop volumineux (1 Mo maximum).');
+  const data=JSON.parse(await file.text());let list,skipped=0;
+  if(data?.format==='tr-bike-protocols'&&Array.isArray(data.protocols))list=data.protocols.map(validProto);
+  else if(data?.format==='tr-bike-programs'&&Array.isArray(data.programs)){const r=convertOld(data.programs);list=r.list;skipped=r.skipped;}
+  else if(Array.isArray(data))list=data.map(validProto);
+  else throw Error('Fichier de programmes TR Bike non reconnu.');
+  if(protocols.length+list.length>300)throw Error('300 programmes maximum.');
+  list=list.map(p=>({...p,id:uid()}));protocols.push(...list);storeProtocols();refreshSelect();
+  toast(list.length+' programme(s) importé(s)'+(skipped?`, ${skipped} ignoré(s) (W/kg ou invalide)`:'')+'.');
+ }catch(e){toast('Import impossible : '+e.message,'error');}
+};
+
+/* ================= Éditeur ================= */
+let editing=null,edDirty=false,edUnitPrev='w';
+const edDefaults=u=>u==='ftp'?{wu:55,on:120,off:50,cd:50,step:60}:{wu:80,on:200,off:80,cd:70,step:100};
+function addRow(s){
+ const tr=document.createElement('tr');
+ tr.innerHTML='<td></td><td><input class="d" aria-label="Durée" placeholder="m:ss"></td><td><input class="a" inputmode="decimal" aria-label="Intensité de début"></td><td><input class="b" inputmode="decimal" aria-label="Intensité de fin, pour une rampe" placeholder="—"></td><td><button type="button" class="del" aria-label="Supprimer l’étape" title="Supprimer l’étape">×</button></td>';
+ tr.querySelector('.d').value=fmt(s.d);tr.querySelector('.a').value=s.a;tr.querySelector('.b').value=s.b??'';
+ $('edRows').append(tr);numberRows();return tr;
+}
+function numberRows(){[...$('edRows').rows].forEach((tr,i)=>{tr.cells[0].textContent=i+1;});}
+function readRows(strict){
+ const out=[];
+ [...$('edRows').rows].forEach((tr,i)=>{
+  const d=parseDuration(tr.querySelector('.d').value),a=num(tr.querySelector('.a').value),bt=tr.querySelector('.b').value.trim(),b=bt===''?null:num(bt);
+  const okD=Number.isInteger(d)&&d>0,okP=Number.isFinite(a)&&a>=0&&(b===null||Number.isFinite(b)&&b>=0);
+  if(!okD||!okP){if(strict)throw Error(`Étape ${i+1} : ${!okD?'durée invalide (ex. 5:00, 30s ou 10min)':'intensité invalide'}.`);return;}
+  out.push(b===null?{d,a}:{d,a,b});
+ });
+ if(strict&&!out.length)throw Error('Ajouter au moins une étape.');
+ return out;
+}
+function updateHeads(){const u=$('edUnit').value==='ftp'?'% FTP':'W';$('edHeadA').textContent=`Début (${u})`;$('edHeadB').textContent=`Fin (${u}) · rampe`;for(const l of document.querySelectorAll('.wzU'))l.firstChild.textContent=`Intensité (${u})`;}
+function previewEditor(){
+ const steps=readRows(false),rep=Math.round(num($('edRepeats').value))||1;
+ const exp=steps.length?expand({unit:$('edUnit').value,repeats:clamp(rep,1,50),steps}):[];
+ drawChart($('edChart'),exp);
+ $('edTotal').textContent=exp.length?'Durée totale : '+fmt(exp.reduce((a,s)=>a+s.d,0))+($('edUnit').value==='ftp'?` · FTP ${ftp()||200} W`:''):'';
+}
+function setWizardDefaults(){const d=edDefaults($('edUnit').value);$('wzWuP').value=d.wu;$('wzOnP').value=d.on;$('wzOffP').value=d.off;$('wzCdP').value=d.cd;}
+function openEditor(p,asCopy=false){
+ editing=p&&!asCopy?p.id:null;edDirty=!!asCopy;
+ $('edTitle').textContent=editing?'Modifier le programme':'Nouveau programme';
+ $('edName').value=p?(asCopy?p.name+' (copie)':p.name):'';
+ $('edUnit').value=p?.unit||'w';edUnitPrev=$('edUnit').value;$('edRepeats').value=p?.repeats||1;
+ $('edRows').replaceChildren();
+ for(const s of p?.steps||[{d:300,a:edDefaults($('edUnit').value).wu},{d:600,a:edDefaults($('edUnit').value).step}])addRow(s);
+ $('edDelete').hidden=$('edDuplicate').hidden=!editing;$('edError').textContent='';$('wizard').open=!p;
+ setWizardDefaults();updateHeads();
+ if(!$('editor').open)$('editor').showModal();
+ previewEditor();($('edName').value?null:$('edName'))?.focus();
+}
+function closeEditor(force){if(!force&&edDirty&&!confirm('Abandonner les modifications ?'))return false;edDirty=false;$('editor').close();return true;}
+$('protoNew').onclick=()=>openEditor(null);
+$('protoEdit').onclick=()=>{const p=protocols.find(x=>x.id===wk.proto?.id);if(p)openEditor(p);};
+$('editor').addEventListener('cancel',e=>{e.preventDefault();closeEditor(false);});
+$('edCancel').onclick=()=>closeEditor(false);
+$('editor').addEventListener('input',e=>{edDirty=true;if(!e.target.closest('.wizard'))previewEditor();});
+$('edRows').addEventListener('click',e=>{if(!e.target.closest('.del'))return;if($('edRows').rows.length<=1){$('edError').textContent='Un programme garde au moins une étape.';return;}e.target.closest('tr').remove();numberRows();edDirty=true;previewEditor();});
+$('edRows').addEventListener('focusout',e=>{if(e.target.classList.contains('d')){const d=parseDuration(e.target.value);if(Number.isInteger(d)&&d>0)e.target.value=fmt(d);}});
+$('edAdd').onclick=()=>{if($('edRows').rows.length>=300)return;const last=readRows(false).at(-1);const tr=addRow({d:last?.d||60,a:last?(last.b??last.a):edDefaults($('edUnit').value).step});tr.querySelector('.d').focus();tr.querySelector('.d').select();edDirty=true;previewEditor();};
+$('edUnit').onchange=()=>{
+ const to=$('edUnit').value;if(to===edUnitPrev)return;const f=ftp()||200;
+ const conv=x=>to==='ftp'?Math.round(x/f*100):Math.round(x*f/100);
+ for(const inp of $('edRows').querySelectorAll('.a,.b')){const x=num(inp.value);if(Number.isFinite(x))inp.value=conv(x);}
+ for(const id of ['wzWuP','wzOnP','wzOffP','wzCdP']){const x=num($(id).value);if(Number.isFinite(x))$(id).value=conv(x);}
+ edUnitPrev=to;updateHeads();previewEditor();
+};
+$('wzGo').onclick=()=>{
+ const D=id=>parseDuration($(id).value),P=id=>num($(id).value),n=Math.round(num($('wzN').value));
+ const wu=D('wzWuD'),on=D('wzOnD'),off=D('wzOffD'),cd=D('wzCdD');
+ if(!(on>0)||![wu,off,cd].every(x=>Number.isInteger(x)&&x>=0)||!(n>=1&&n<=100)){$('edError').textContent='Assistant : vérifier les durées (ex. 1:00) et le nombre de répétitions (1 à 100).';return;}
+ const steps=[];if(wu>0)steps.push({d:wu,a:P('wzWuP')});
+ for(let i=0;i<n;i++){steps.push({d:on,a:P('wzOnP')});if(off>0&&(i<n-1||cd===0))steps.push({d:off,a:P('wzOffP')});}
+ if(cd>0)steps.push({d:cd,a:P('wzCdP')});
+ if(steps.some(s=>!(s.a>=0))){$('edError').textContent='Assistant : renseigner toutes les intensités.';return;}
+ $('edRows').replaceChildren();steps.forEach(addRow);$('edRepeats').value=1;
+ if(!$('edName').value.trim())$('edName').value=`Fractionné ${n} × ${fmt(on)}`;
+ $('wizard').open=false;$('edError').textContent='';edDirty=true;previewEditor();
+};
+$('edSave').onclick=()=>{
+ try{
+  const p=validProto({id:editing||uid(),name:$('edName').value,unit:$('edUnit').value,repeats:num($('edRepeats').value),steps:readRows(true)});
+  const i=protocols.findIndex(x=>x.id===p.id);if(i>=0)protocols[i]=p;else protocols.push(p);storeProtocols();closeEditor(true);
+  if(wk.proto?.id===p.id){wk.proto=p;rebuildWorkout();refreshSelect();}else if(!wkGoverning())loadWorkout(p);else refreshSelect();
+  toast('Programme « '+p.name+' » enregistré.');render();
+ }catch(e){$('edError').textContent=e.message;}
+};
+$('edDuplicate').onclick=()=>{const p=protocols.find(x=>x.id===editing);if(p)openEditor(p,true);};
+$('edDelete').onclick=()=>{
+ const p=protocols.find(x=>x.id===editing);if(!p)return;
+ if(wkGoverning()&&wk.proto?.id===p.id){$('edError').textContent='Arrêter le programme en cours avant de le supprimer.';return;}
+ if(!confirm('Supprimer le programme « '+p.name+' » ?'))return;
+ protocols=protocols.filter(x=>x.id!==p.id);storeProtocols();closeEditor(true);
+ if(wk.proto?.id===p.id)loadWorkout(null);else refreshSelect();toast('Programme supprimé.');
+};
+
+/* ================= Affichage ================= */
+const pHist=[];
+function setNum(el,v){const t=v===null?'–':String(Math.round(v));if(el.textContent!==t)el.textContent=t;el.classList.toggle('na',v===null);}
+function setPill(el,text,kind=''){if(el.textContent!==text)el.textContent=text;el.dataset.kind=kind;}
+function renderMetrics(){
+ const now=Date.now(),p=metric('power');if(p!==null)pHist.push({t:now,v:p});while(pHist.length&&now-pHist[0].t>3000)pHist.shift();
+ const avg=p!==null&&pHist.length?pHist.reduce((a,x)=>a+x.v,0)/pHist.length:null;
+ setNum($('mPower'),avg);
+ const src=metricSource('power');$('mPowerSrc').textContent=src==='power'?'· capteur':src==='trainer'?'· home-trainer':'';
+ const m=mass();$('mWkg').textContent=avg!==null&&m?(avg/m).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' W/kg':'';
+ const c=metric('cadence'),h=metric('hr');setNum($('mCad'),c);setNum($('mHr'),h);
+ $('mTime').textContent=fmt(sessionTime()/1000);
+ const w=wanted(),t=w?.mode==='erg'?Math.round(w.value):wkActive()&&wk.state==='running'?wkTarget():null,el=$('mTarget');
+ if(t===null){el.textContent='';el.dataset.state='';}else{el.textContent='Cible '+t+' W';const tol=Math.max(8,t*.05);el.dataset.state=avg===null?'':avg<t-tol?'low':avg>t+tol?'high':'ok';}
+}
+function renderControl(){
+ const t=trainer,locked=byWorkout(),mode=locked?'erg':ctl.mode;
+ for(const b of document.querySelectorAll('.seg button')){const m=b.dataset.mode;b.setAttribute('aria-pressed',String(!!t&&m===mode));b.disabled=!t||locked||(m==='erg'&&!t.caps.erg)||(m==='res'&&!t.caps.res)||(m==='free'&&!t.caps.erg&&!t.caps.res);}
+ const editable=!!t&&!locked&&mode!=='free',input=$('ctlValue');
+ const [small,big]=stepSizes();
+ for(const b of document.querySelectorAll('.stepper button')){const d=+b.dataset.d;b.disabled=!editable;b.textContent=(d<0?'−':'+')+(Math.abs(d)===2?big:small);}
+ input.disabled=!editable;
+ if(document.activeElement!==input)input.value=!t||mode==='free'?'–':locked?(wk.state==='running'?wkTarget():'–'):mode==='erg'?ctl.erg:ctl.res;
+ input.classList.toggle('na',input.value==='–');
+ $('ctlUnit').textContent=mode==='res'?(t?.resRange?.unit||''):'W';
+ const w=wanted(),pill=$('ctlPill');
+ if(!t)setPill(pill,'Aucun home-trainer');
+ else if(!t.caps.erg&&!t.caps.res)setPill(pill,'Mesures seules');
+ else if(ctl.error)setPill(pill,'⚠ Consigne non confirmée','bad');
+ else if(!sameCmd(ctl.applied,w))setPill(pill,'Envoi…','busy');
+ else setPill(pill,w.mode==='erg'?'ERG actif · '+Math.round(w.value)+' W':w.mode==='res'?'Résistance '+w.value+' '+t.resRange.unit:'Libre',w.mode==='free'?'':'ok');
+ const r=t?.resRange;
+ $('ctlHint').textContent=!t?'Connecter un home-trainer pour piloter la puissance ou la résistance.'
+  :ctl.error?ctl.error+' Nouvel essai automatique toutes les 2 s.'
+  :!t.caps.erg&&!t.caps.res?'Ce home-trainer transmet ses mesures mais n’accepte pas de commande.'
+  :locked?'La consigne suit le programme. Régler l’intensité dans le bloc Programme.'
+  :mode==='erg'?`Puissance maintenue quelle que soit la cadence (${t.powerRange.min}–${t.powerRange.max} W). Clavier : ↑ ↓ ±${small} W, Page ↑/↓ ±${big} W.`
+  :mode==='res'?`Résistance fixe (${r.min}–${r.max} ${r.unit}) : la puissance dépend de la cadence.`
+  :'Aucune consigne : résistance minimale. Choisir ERG ou Résistance pour piloter.';
+}
+function stepDesc(s){
+ const k=wk.intensity/100,w=x=>Math.round(x*k);
+ const pct=wk.proto.unit==='ftp'?(s.src.b==null?` · ${Math.round(s.src.a*k)} % FTP`:` · ${Math.round(s.src.a*k)}→${Math.round(s.src.b*k)} % FTP`):'';
+ return (s.b==null?`Palier ${w(s.a)} W`:`Rampe ${w(s.a)} → ${w(s.b)} W`)+pct;
+}
+function renderWorkout(){
+ const has=!!wk.proto;$('wkEmpty').hidden=has;$('wkBody').hidden=!has;$('protoEdit').disabled=!has;$('wkPill').hidden=!has;
+ if(!has)return;
+ if(wk.dirty){const k=wk.intensity/100,steps=wk.steps.map(s=>({d:s.d,a:s.a*k,b:s.b==null?null:s.b*k}));wk.ymax=drawChart($('wkChart'),steps,true,Math.max(0,...wk.measured.map(m=>m.w))).ymax;wk.dirty=false;wk.traceDirty=true;}
+ const svg=$('wkChart').querySelector('svg');if(!svg)return;
+ const total=wk.total,el=wk.elapsed/1000,x=total?clamp(el/total*1000,0,1000):0;
+ const line=svg.querySelector('[data-role=progress]');line.setAttribute('x1',x);line.setAttribute('x2',x);svg.querySelector('[data-role=shade]').setAttribute('width',x);
+ if(wk.traceDirty){wk.traceDirty=false;let d='';for(const p of wk.measured)d+=(p.gap||!d?'M':'L')+(p.t/total*1000).toFixed(1)+' '+(100-clamp(p.w/wk.ymax,0,1)*100).toFixed(1);svg.querySelector('[data-role=trace]').setAttribute('d',d);}
+ const i=wkIndex(),s=wk.steps[i],local=el-wk.prefix[i],tg=wkTarget(),m=mass();
+ $('wkStep').textContent=`${i+1} / ${wk.steps.length}`;$('wkStepDesc').textContent=stepDesc(s);
+ $('wkStepLeft').textContent=fmt(Math.ceil(s.d-local));$('wkElapsed').textContent='Écoulé '+fmt(el);
+ $('wkTarget').textContent=tg+' W';$('wkTargetSub').textContent=(m?(tg/m).toLocaleString('fr-FR',{maximumFractionDigits:2,minimumFractionDigits:2})+' W/kg':'')+(wk.intensity!==100?(m?' · ':'')+'intensité '+wk.intensity+' %':'');
+ $('wkLeft').textContent=fmt(Math.ceil(total-el));$('wkTotal').textContent='sur '+fmt(total);
+ const n=wk.steps[i+1];$('wkNext').textContent=n?'Ensuite : '+stepDesc(n)+' · '+fmt(n.d):'Dernière étape';
+ const gov=wkGoverning();$('wkPrev').disabled=!gov;$('wkSkip').disabled=!gov;$('wkMinus').disabled=wk.intensity<=50;$('wkPlus').disabled=wk.intensity>=150;$('wkInt').textContent=wk.intensity+' %';
+ const P={idle:['Prêt',''],waiting:['En attente du pédalage','busy'],running:['En cours','ok'],autopause:['Pause automatique','busy'],paused:['En pause','busy'],done:[wk.stoppedEarly?'Arrêté':'Terminé ✓','']}[wk.state];setPill($('wkPill'),P[0],P[1]);
+ const noData=metric('cadence')===null&&metric('power')===null;
+ $('wkState').textContent={
+  idle:ses.state==='running'?'Appuyer sur ▶ Lancer le programme pour démarrer.':'Appuyer sur ▶ Lancer le programme. Le décompte commence dès que la personne pédale.',
+  waiting:`Commencer à pédaler (≥ ${PEDAL_MIN} tr/min) : la consigne s’applique dès que le pédalage est détecté.`+(noData?' Aucune mesure de cadence ou de puissance reçue pour l’instant.':''),
+  running:drives()?'Le home-trainer suit la consigne du programme.':'Mode guidé : ce home-trainer n’est pas piloté en watts. Régler la résistance pour suivre la cible.',
+  autopause:'Pédalage arrêté : temps suspendu'+(drives()?' et home-trainer relâché':'')+'. Reprise automatique dès que la personne pédale.',
+  paused:'En pause. ▶ Reprendre continue à la même étape.',
+  done:wk.stoppedEarly?'Programme arrêté. ▶ le relance depuis le début.':'Programme terminé. Exporter la séance en .FIT ou .CSV.'
+ }[wk.state];
+}
+function renderTransport(){
+ const st=ses.state,play=$('btnPlay'),canWk=!!wk.proto&&(wk.state==='idle'||wk.state==='done');
+ if(st==='running'){play.textContent=canWk?'▶ Lancer le programme':'● En cours';play.disabled=!canWk;}
+ else if(st==='paused'){play.textContent='▶ Reprendre';play.disabled=false;}
+ else{play.textContent=wk.proto?'▶ Lancer le programme':'▶ Démarrer';play.disabled=false;}
+ $('btnPause').disabled=st!=='running';$('btnStop').disabled=st==='stopped'&&!trainer;
+ const n=ses.rec?.samples.length||0,ready=!!ses.rec?.stopped&&n>0;
+ $('sesInfo').textContent=st==='running'?`Enregistrement en cours · ${n} points`:st==='paused'?'En pause · enregistrement suspendu':ready?`Séance terminée · ${n} points${ses.rec.exported?' · exportée':' · à exporter'}`:'Séance arrêtée';
+ $('btnFit').disabled=$('btnCsv').disabled=!ready;
+}
+function render(){renderMetrics();renderControl();renderWorkout();renderTransport();renderSlotFreshness();}
+function tick(){tickWorkout(performance.now());recordSample();syncTrainer();}
+
+/* ================= Démarrage ================= */
+$('ftp').value=prefs.ftp??200;$('mass').value=prefs.mass??'';
+$('ftp').addEventListener('change',()=>{prefs.ftp=ftp();savePrefs();if(wk.proto)rebuildWorkout();render();});
+$('mass').addEventListener('change',()=>{prefs.mass=mass();savePrefs();render();});
+$('btnLog').onclick=()=>download(new Blob([`TR Bike ${VERSION}\n${navigator.userAgent}\n\n`+logs.join('\n')],{type:'text/plain;charset=utf-8'}),'TR_Bike_journal.txt');
+let wasHidden=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(ses.state==='running')wasHidden=true;}else{if(ses.state==='running')keepAwake(true);if(wasHidden){wasHidden=false;toast('Garder TR Bike au premier plan pendant la séance : en arrière-plan, les consignes peuvent être retardées.');}}});
+window.addEventListener('pagehide',()=>{for(const k in slots){try{slots[k].handle?.close();}catch{}}try{ant?.dev.close();}catch{}});
+{
+ const notes=[];
+ if(!window.isSecureContext)notes.push('Ouvrir cette page en HTTPS (ou sur localhost) : sinon le navigateur bloque Bluetooth et USB.');
+ else{if(!navigator.bluetooth&&!navigator.usb)notes.push('Ce navigateur ne gère ni Bluetooth ni USB : utiliser Chrome ou Edge sur ordinateur.');
+  else{if(!navigator.bluetooth)notes.push('Bluetooth indisponible dans ce navigateur.');if(!navigator.usb)notes.push('ANT+ indisponible : il faut Chrome ou Edge sur ordinateur (WebUSB).');}}
+ if(notes.length){$('banner').textContent=notes.join(' ');$('banner').hidden=false;}
+}
+buildSlots();initProtocols();refreshSelect();
+{const last=protocols.find(p=>p.id===prefs.lastProto);if(last)loadWorkout(last);}
+log('TR Bike '+VERSION+' prêt.');
+setInterval(()=>{tick();render();},250);
+render();
+</script>
+</body>
+</html>
